@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetProbe — TCP Port Scanner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bg"></div>
+
+<header class="header">
+  <h1>🛰️ NetProbe</h1>
+  <p>TCP Port Scanner &amp; Network Recon Tool</p>
+  <div class="status-badges">
+    <span class="badge active">● Online</span>
+    <span class="badge">AES Ready</span>
+    <span class="badge" id="clockBadge">--:--:--</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- LEFT PANEL: Config -->
+  <div class="panel left">
+    <div class="panel-badge">⚙️</div>
+    <h2>Scan Configuration</h2>
+    <p class="panel-desc">Set Target &amp; Launch</p>
+
+    <label for="target">Target Host / IP</label>
+    <input id="target" type="text" placeholder="e.g. 192.168.1.1 or scanme.nmap.org">
+
+    <label for="mode">Scan Mode</label>
+    <select id="mode" onchange="toggleCustomRange()">
+      <option value="top100">Quick Scan — Top 100 Ports</option>
+      <option value="full">Deep Scan — Full 1–65535</option>
+      <option value="custom">Custom Port Range</option>
+    </select>
+
+    <div class="row" id="customRange" style="display:none;">
+      <div>
+        <label for="portFrom">From Port</label>
+        <input id="portFrom" type="number" value="1" min="1" max="65535">
+      </div>
+      <div>
+        <label for="portTo">To Port</label>
+        <input id="portTo" type="number" value="1024" min="1" max="65535">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="threads">Threads</label>
+        <input id="threads" type="number" value="100" min="1" max="500">
+      </div>
+      <div>
+        <label for="timeout">Timeout (ms)</label>
+        <input id="timeout" type="number" value="1200" min="100">
+      </div>
+    </div>
+
+    <label class="toggle" for="stealth">
+      <input id="stealth" type="checkbox">
+      <span></span>
+      Stealth Mode (random delays)
+    </label>
+
+    <label class="toggle" for="showClosed">
+      <input id="showClosed" type="checkbox">
+      <span></span>
+      Show Closed Ports in Terminal
+    </label>
+
+    <button id="scanBtn">🚀 Start Scan</button>
+    <button id="stopBtn" class="btn-stop" disabled>■ Stop Scan</button>
+
+    <div class="export-row">
+      <button id="exportJson" class="btn-export" disabled>⬇ Export JSON</button>
+      <button id="exportCsv"  class="btn-export" disabled>⬇ Export CSV</button>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: Stats -->
+  <div class="panel right">
+    <div class="panel-badge">📡</div>
+    <h2>Live Statistics</h2>
+    <p class="panel-desc">Real-time Scan Metrics</p>
+
+    <div class="stats">
+      <div class="card" data-stat="scanned">
+        <div class="stat-icon">🔭</div>
+        <p>Scanned</p>
+        <h3 id="scanned">0</h3>
+      </div>
+      <div class="card" data-stat="open">
+        <div class="stat-icon">🟢</div>
+        <p>Open</p>
+        <h3 id="open">0</h3>
+      </div>
+      <div class="card" data-stat="closed">
+        <div class="stat-icon">🔴</div>
+        <p>Closed</p>
+        <h3 id="closed">0</h3>
+      </div>
+      <div class="card" data-stat="timeout">
+        <div class="stat-icon">⏳</div>
+        <p>Timeout</p>
+        <h3 id="timeoutStat">0</h3>
+      </div>
+      <div class="card" data-stat="speed">
+        <div class="stat-icon">⚡</div>
+        <p>Speed</p>
+        <h3 id="speed">0/s</h3>
+      </div>
+      <div class="card" data-stat="elapsed">
+        <div class="stat-icon">🕐</div>
+        <p>Elapsed</p>
+        <h3 id="elapsed">0s</h3>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar">
+        <div id="progress"></div>
+      </div>
+      <span class="progress-label" id="progressLabel">0%</span>
+    </div>
+
+    <!-- Open Ports Summary -->
+    <div class="open-ports-section">
+      <p class="section-title">🟢 Open Ports Found</p>
+      <div id="openPortsList" class="open-ports-list">
+        <span class="no-ports">No open ports yet...</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- TERMINAL -->
+<div class="panel terminal">
+  <div class="terminal-decor"></div>
+  <div class="terminal-header">
+    <div class="header-icons">
+      <span class="icon-dot red"></span>
+      <span class="icon-dot yellow"></span>
+      <span class="icon-dot green"></span>
+    </div>
+    <span>LIVE OUTPUT — NetProbe Engine</span>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <span class="terminal-info" id="scanSummary">Awaiting scan...</span>
+      <button class="btn-clear" onclick="clearTerminal()">Clear</button>
+    </div>
+  </div>
+  <pre id="output"></pre>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
